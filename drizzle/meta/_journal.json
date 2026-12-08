@@ -1,0 +1,195 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1788785580464,
+      "tag": "0000_initial_users",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1796020870707,
+      "tag": "0001_mushy_catseye",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1796023846494,
+      "tag": "0002_talented_tempest",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "5",
+      "when": 1796026024882,
+      "tag": "0003_enterprise",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "5",
+      "when": 1796028358944,
+      "tag": "0004_runtime_dynamics",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "5",
+      "when": 1796029850202,
+      "tag": "0005_smooth_freak",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "5",
+      "when": 1796030947673,
+      "tag": "0006_late_drax",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "5",
+      "when": 1796032649104,
+      "tag": "0007_shiny_ben_parker",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "5",
+      "when": 1796035621381,
+      "tag": "0008_dizzy_red_shift",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "5",
+      "when": 1796039358350,
+      "tag": "0009_solid_mentallo",
+      "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "5",
+      "when": 1796045741586,
+      "tag": "0010_moaning_vertigo",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "5",
+      "when": 1796047520526,
+      "tag": "0011_nostalgic_lord_hawal",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "5",
+      "when": 1796052777836,
+      "tag": "0012_fantastic_toad",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "5",
+      "when": 1796053771720,
+      "tag": "0013_nasty_nehzno",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "5",
+      "when": 1796054818961,
+      "tag": "0014_tired_wind_dancer",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "5",
+      "when": 1796058788946,
+      "tag": "0015_jazzy_grey_gargoyle",
+      "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "5",
+      "when": 1796171777394,
+      "tag": "0016_demonic_otto_octavius",
+      "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "5",
+      "when": 1796291549819,
+      "tag": "0017_amazing_quentin_quire",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "5",
+      "when": 1796298398929,
+      "tag": "0018_trust_anchors",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "5",
+      "when": 1796300000000,
+      "tag": "0019_app_binaries",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "5",
+      "when": 1796398043212,
+      "tag": "0020_hardware_fingerprint",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "5",
+      "when": 1796408619632,
+      "tag": "0021_silicon_identity",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "5",
+      "when": 1796411407510,
+      "tag": "0022_security_response",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "5",
+      "when": 1796413159956,
+      "tag": "0023_resilient_deny_list",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "5",
+      "when": 1796585931334,
+      "tag": "0024_yummy_hammerhead",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "5",
+      "when": 1796642520000,
+      "tag": "0025_payment_sandbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "5",
+      "when": 1796668337276,
+      "tag": "0026_promotion_coupon",
+      "breakpoints": true
+    }
+  ]
+}
