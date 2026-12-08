@@ -61,10 +61,16 @@ export const apps = mysqlTable(
     slug: varchar("slug", { length: 64 }).notNull(),
     name: varchar("name", { length: 120 }).notNull(),
     description: text("description"),
-    status: mysqlEnum("status", ["active", "archived"]).default("active").notNull(),
+    status: mysqlEnum("status", ["active", "archived"])
+      .default("active")
+      .notNull(),
     publicRead: boolean("publicRead").default(false).notNull(),
     allowedOrigins: json("allowedOrigins").$type<string[]>(),
-    systemStatus: mysqlEnum("systemStatus", ["operational", "maintenance", "degraded"])
+    systemStatus: mysqlEnum("systemStatus", [
+      "operational",
+      "maintenance",
+      "degraded",
+    ])
       .default("operational")
       .notNull(),
     statusMessage: varchar("statusMessage", { length: 255 }),
@@ -72,7 +78,7 @@ export const apps = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [uniqueIndex("apps_slug_unique").on(table.slug)]
+  (table) => [uniqueIndex("apps_slug_unique").on(table.slug)],
 );
 
 /**
@@ -95,10 +101,10 @@ export const audienceGroups = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("audience_groups_app_slug_unique").on(table.appId, table.slug),
     index("audience_groups_app_idx").on(table.appId),
-  ]
+  ],
 );
 
 /** External user/player identifiers assigned to an audience group. */
@@ -112,11 +118,14 @@ export const audienceMembers = mysqlTable(
     metadataJson: json("metadataJson").$type<Record<string, unknown>>(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
-    uniqueIndex("audience_members_group_member_unique").on(table.groupId, table.memberKey),
+  (table) => [
+    uniqueIndex("audience_members_group_member_unique").on(
+      table.groupId,
+      table.memberKey,
+    ),
     index("audience_members_member_idx").on(table.memberKey),
     index("audience_members_group_idx").on(table.groupId),
-  ]
+  ],
 );
 
 /** A configuration document. Drafts are edited in place; published values are versioned. */
@@ -125,7 +134,11 @@ export const configs = mysqlTable(
   {
     id: int("id").autoincrement().primaryKey(),
     appId: int("appId").notNull(),
-    environment: mysqlEnum("environment", ["development", "staging", "production"])
+    environment: mysqlEnum("environment", [
+      "development",
+      "staging",
+      "production",
+    ])
       .default("production")
       .notNull(),
     key: varchar("key", { length: 80 }).notNull(),
@@ -136,10 +149,14 @@ export const configs = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
-    uniqueIndex("configs_app_env_key_unique").on(table.appId, table.environment, table.key),
+  (table) => [
+    uniqueIndex("configs_app_env_key_unique").on(
+      table.appId,
+      table.environment,
+      table.key,
+    ),
     index("configs_app_idx").on(table.appId),
-  ]
+  ],
 );
 
 /** Immutable published versions of a config document. */
@@ -154,10 +171,13 @@ export const configVersions = mysqlTable(
     createdBy: varchar("createdBy", { length: 120 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
-    uniqueIndex("config_versions_config_version_unique").on(table.configId, table.version),
+  (table) => [
+    uniqueIndex("config_versions_config_version_unique").on(
+      table.configId,
+      table.version,
+    ),
     index("config_versions_config_idx").on(table.configId),
-  ]
+  ],
 );
 
 /** A content collection whose shape is described by JSON Schema. */
@@ -173,10 +193,10 @@ export const collections = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("collections_app_slug_unique").on(table.appId, table.slug),
     index("collections_app_idx").on(table.appId),
-  ]
+  ],
 );
 
 /** A document inside a collection. `itemKey` is the stable public identifier. */
@@ -187,14 +207,19 @@ export const items = mysqlTable(
     collectionId: int("collectionId").notNull(),
     itemKey: varchar("itemKey", { length: 120 }).notNull(),
     dataJson: json("dataJson").$type<Record<string, unknown>>(),
-    status: mysqlEnum("status", ["draft", "published"]).default("draft").notNull(),
+    status: mysqlEnum("status", ["draft", "published"])
+      .default("draft")
+      .notNull(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
-    uniqueIndex("items_collection_key_unique").on(table.collectionId, table.itemKey),
+  (table) => [
+    uniqueIndex("items_collection_key_unique").on(
+      table.collectionId,
+      table.itemKey,
+    ),
     index("items_collection_idx").on(table.collectionId),
-  ]
+  ],
 );
 
 /** An uploaded binary plus its control-plane metadata. */
@@ -206,7 +231,9 @@ export const assets = mysqlTable(
     key: varchar("key", { length: 120 }).notNull(),
     name: varchar("name", { length: 255 }).notNull(),
     kind: varchar("kind", { length: 32 }).default("file").notNull(),
-    mime: varchar("mime", { length: 128 }).default("application/octet-stream").notNull(),
+    mime: varchar("mime", { length: 128 })
+      .default("application/octet-stream")
+      .notNull(),
     size: int("size").default(0).notNull(),
     url: varchar("url", { length: 512 }).notNull(),
     storageKey: varchar("storageKey", { length: 512 }).notNull(),
@@ -223,10 +250,10 @@ export const assets = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("assets_app_key_unique").on(table.appId, table.key),
     index("assets_app_idx").on(table.appId),
-  ]
+  ],
 );
 
 /** A versioned library. `appId` null means the library is shared across every app. */
@@ -244,10 +271,10 @@ export const libraries = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     index("libraries_app_idx").on(table.appId),
     index("libraries_slug_idx").on(table.slug),
-  ]
+  ],
 );
 
 /** Immutable history of library manifests. */
@@ -263,7 +290,7 @@ export const libraryVersions = mysqlTable(
     createdBy: varchar("createdBy", { length: 120 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [index("library_versions_library_idx").on(table.libraryId)]
+  (table) => [index("library_versions_library_idx").on(table.libraryId)],
 );
 
 /** An immutable snapshot of everything an app needs to boot. */
@@ -272,7 +299,11 @@ export const releases = mysqlTable(
   {
     id: int("id").autoincrement().primaryKey(),
     appId: int("appId").notNull(),
-    environment: mysqlEnum("environment", ["development", "staging", "production"])
+    environment: mysqlEnum("environment", [
+      "development",
+      "staging",
+      "production",
+    ])
       .default("production")
       .notNull(),
     channel: varchar("channel", { length: 32 }).default("stable").notNull(),
@@ -282,11 +313,19 @@ export const releases = mysqlTable(
     createdBy: varchar("createdBy", { length: 120 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
-    uniqueIndex("releases_app_env_version_unique").on(table.appId, table.environment, table.version),
+  (table) => [
+    uniqueIndex("releases_app_env_version_unique").on(
+      table.appId,
+      table.environment,
+      table.version,
+    ),
     index("releases_app_idx").on(table.appId),
-    index("releases_app_env_channel_idx").on(table.appId, table.environment, table.channel),
-  ]
+    index("releases_app_env_channel_idx").on(
+      table.appId,
+      table.environment,
+      table.channel,
+    ),
+  ],
 );
 
 /** Multiple asset origins for client-side failover. Null appId means workspace-wide. */
@@ -302,10 +341,10 @@ export const assetEndpoints = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     index("asset_endpoints_app_idx").on(table.appId),
     index("asset_endpoints_enabled_idx").on(table.enabled),
-  ]
+  ],
 );
 
 /** Lightweight hardware telemetry sent by app clients. */
@@ -330,11 +369,11 @@ export const deviceLogs = mysqlTable(
     metadataJson: json("metadataJson").$type<Record<string, unknown>>(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index("device_logs_app_created_idx").on(table.appId, table.createdAt),
     index("device_logs_model_idx").on(table.deviceModel),
     index("device_logs_os_idx").on(table.osVersion),
-  ]
+  ],
 );
 
 /** Per-app protection, heartbeat and force-update policy. */
@@ -376,7 +415,7 @@ export const appSecurity = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [uniqueIndex("app_security_app_unique").on(table.appId)]
+  (table) => [uniqueIndex("app_security_app_unique").on(table.appId)],
 );
 
 /**
@@ -389,23 +428,29 @@ export const appProtection = mysqlTable(
   {
     id: int("id").autoincrement().primaryKey(),
     appId: int("appId").notNull(),
-    selfDestructEnabled: boolean("selfDestructEnabled").default(false).notNull(),
+    selfDestructEnabled: boolean("selfDestructEnabled")
+      .default(false)
+      .notNull(),
     selfDestructMode: mysqlEnum("selfDestructMode", ["quarantine", "purge"])
       .default("quarantine")
       .notNull(),
-    selfDestructOnLicense: boolean("selfDestructOnLicense").default(false).notNull(),
+    selfDestructOnLicense: boolean("selfDestructOnLicense")
+      .default(false)
+      .notNull(),
     selfDestructGraceSec: int("selfDestructGraceSec").default(300).notNull(),
     expectedBinarySha256: varchar("expectedBinarySha256", { length: 64 }),
     expectedSignatureSha256: varchar("expectedSignatureSha256", { length: 64 }),
     memoryOnlyAssets: boolean("memoryOnlyAssets").default(true).notNull(),
-    memoryOnlyMaxBytes: int("memoryOnlyMaxBytes").default(64 * 1024 * 1024).notNull(),
+    memoryOnlyMaxBytes: int("memoryOnlyMaxBytes")
+      .default(64 * 1024 * 1024)
+      .notNull(),
     endpointDiscovery: boolean("endpointDiscovery").default(true).notNull(),
     endpointTtlSec: int("endpointTtlSec").default(300).notNull(),
     endpointKeyEpoch: int("endpointKeyEpoch").default(1).notNull(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [uniqueIndex("app_protection_app_unique").on(table.appId)]
+  (table) => [uniqueIndex("app_protection_app_unique").on(table.appId)],
 );
 
 /**
@@ -441,20 +486,20 @@ export const contractPatches = mysqlTable(
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
     publishedAt: timestamp("publishedAt"),
   },
-  table => [
+  (table) => [
     uniqueIndex("contract_patches_app_name_version_unique").on(
       table.appId,
       table.name,
-      table.version
+      table.version,
     ),
     index("contract_patches_lookup_idx").on(
       table.appId,
       table.status,
       table.platform,
-      table.channel
+      table.channel,
     ),
     index("contract_patches_updated_idx").on(table.appId, table.updatedAt),
-  ]
+  ],
 );
 
 /** Runtime acknowledgements for a delivered compatibility patch. */
@@ -475,10 +520,10 @@ export const contractPatchEvents = mysqlTable(
     latencyMs: int("latencyMs"),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index("contract_patch_events_app_idx").on(table.appId, table.createdAt),
     index("contract_patch_events_patch_idx").on(table.patchId, table.createdAt),
-  ]
+  ],
 );
 
 /**
@@ -509,7 +554,7 @@ export const appIdentity = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [uniqueIndex("app_identity_app_unique").on(table.appId)]
+  (table) => [uniqueIndex("app_identity_app_unique").on(table.appId)],
 );
 
 export type AppIdentity = typeof appIdentity.$inferSelect;
@@ -527,7 +572,9 @@ export const licenses = mysqlTable(
     plan: varchar("plan", { length: 40 }).default("standard").notNull(),
     durationDays: int("durationDays"),
     maxDevices: int("maxDevices").default(1).notNull(),
-    status: mysqlEnum("status", ["active", "blocked", "revoked"]).default("active").notNull(),
+    status: mysqlEnum("status", ["active", "blocked", "revoked"])
+      .default("active")
+      .notNull(),
     startsAt: timestamp("startsAt").defaultNow().notNull(),
     expiresAt: timestamp("expiresAt"),
     lastUsedAt: timestamp("lastUsedAt"),
@@ -537,12 +584,12 @@ export const licenses = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("licenses_key_hash_unique").on(table.keyHash),
     index("licenses_app_idx").on(table.appId),
     index("licenses_status_idx").on(table.status),
     index("licenses_expires_idx").on(table.expiresAt),
-  ]
+  ],
 );
 
 /** One activated device per license. Raw HWIDs never reach this table. */
@@ -558,19 +605,24 @@ export const licenseDevices = mysqlTable(
     manufacturer: varchar("manufacturer", { length: 120 }),
     osVersion: varchar("osVersion", { length: 80 }),
     appVersion: varchar("appVersion", { length: 40 }),
-    status: mysqlEnum("status", ["active", "blocked", "revoked"]).default("active").notNull(),
+    status: mysqlEnum("status", ["active", "blocked", "revoked"])
+      .default("active")
+      .notNull(),
     firstSeenAt: timestamp("firstSeenAt").defaultNow().notNull(),
     lastSeenAt: timestamp("lastSeenAt").defaultNow().notNull(),
     metadataJson: json("metadataJson").$type<Record<string, unknown>>(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
-    uniqueIndex("license_devices_license_hash_unique").on(table.licenseId, table.deviceHash),
+  (table) => [
+    uniqueIndex("license_devices_license_hash_unique").on(
+      table.licenseId,
+      table.deviceHash,
+    ),
     index("license_devices_license_idx").on(table.licenseId),
     index("license_devices_app_idx").on(table.appId),
     index("license_devices_status_idx").on(table.status),
-  ]
+  ],
 );
 
 export type License = typeof licenses.$inferSelect;
@@ -586,16 +638,22 @@ export const paymentPlans = mysqlTable(
     durationDays: int("durationDays").notNull(),
     amountMinor: int("amountMinor").notNull(),
     currency: varchar("currency", { length: 3 }).default("BRL").notNull(),
-    status: mysqlEnum("status", ["active", "archived"]).default("active").notNull(),
+    status: mysqlEnum("status", ["active", "archived"])
+      .default("active")
+      .notNull(),
     version: int("version").default(1).notNull(),
     createdBy: varchar("createdBy", { length: 120 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
-    uniqueIndex("payment_plans_app_plan_version_unique").on(table.appId, table.planId, table.version),
+  (table) => [
+    uniqueIndex("payment_plans_app_plan_version_unique").on(
+      table.appId,
+      table.planId,
+      table.version,
+    ),
     index("payment_plans_app_status_idx").on(table.appId, table.status),
-  ]
+  ],
 );
 
 /** Internal payment order; no card data is stored here. */
@@ -621,19 +679,27 @@ export const paymentOrders = mysqlTable(
       "cancelled",
       "refunded",
       "chargeback",
-    ]).default("pending").notNull(),
+    ])
+      .default("pending")
+      .notNull(),
     licenseId: int("licenseId"),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
     paidAt: timestamp("paidAt"),
     closedAt: timestamp("closedAt"),
   },
-  table => [
+  (table) => [
     uniqueIndex("payment_orders_public_ref_unique").on(table.publicReference),
-    uniqueIndex("payment_orders_provider_checkout_unique").on(table.provider, table.providerCheckoutId),
+    uniqueIndex("payment_orders_provider_checkout_unique").on(
+      table.provider,
+      table.providerCheckoutId,
+    ),
     index("payment_orders_app_status_idx").on(table.appId, table.status),
-    index("payment_orders_provider_payment_idx").on(table.provider, table.providerPaymentId),
-  ]
+    index("payment_orders_provider_payment_idx").on(
+      table.provider,
+      table.providerPaymentId,
+    ),
+  ],
 );
 
 /** Normalized, replay-safe provider events. Raw webhook bodies are not persisted. */
@@ -648,7 +714,12 @@ export const paymentEvents = mysqlTable(
     eventType: varchar("eventType", { length: 80 }).notNull(),
     status: varchar("status", { length: 24 }).notNull(),
     payloadHash: varchar("payloadHash", { length: 64 }).notNull(),
-    processingStatus: mysqlEnum("processingStatus", ["received", "processed", "ignored", "failed"])
+    processingStatus: mysqlEnum("processingStatus", [
+      "received",
+      "processed",
+      "ignored",
+      "failed",
+    ])
       .default("received")
       .notNull(),
     errorCode: varchar("errorCode", { length: 80 }),
@@ -656,11 +727,17 @@ export const paymentEvents = mysqlTable(
     receivedAt: timestamp("receivedAt").defaultNow().notNull(),
     processedAt: timestamp("processedAt"),
   },
-  table => [
-    uniqueIndex("payment_events_provider_event_unique").on(table.provider, table.providerEventId),
+  (table) => [
+    uniqueIndex("payment_events_provider_event_unique").on(
+      table.provider,
+      table.providerEventId,
+    ),
     index("payment_events_order_idx").on(table.orderId),
-    index("payment_events_status_idx").on(table.processingStatus, table.receivedAt),
-  ]
+    index("payment_events_status_idx").on(
+      table.processingStatus,
+      table.receivedAt,
+    ),
+  ],
 );
 
 export type PaymentPlan = typeof paymentPlans.$inferSelect;
@@ -682,10 +759,10 @@ export const configVariants = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     index("config_variants_app_idx").on(table.appId),
     index("config_variants_group_idx").on(table.groupSlug),
-  ]
+  ],
 );
 
 /**
@@ -697,7 +774,11 @@ export const appConstants = mysqlTable(
   {
     id: int("id").autoincrement().primaryKey(),
     appId: int("appId").notNull(),
-    environment: mysqlEnum("environment", ["development", "staging", "production"])
+    environment: mysqlEnum("environment", [
+      "development",
+      "staging",
+      "production",
+    ])
       .default("production")
       .notNull(),
     key: varchar("key", { length: 80 }).notNull(),
@@ -710,10 +791,14 @@ export const appConstants = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
-    uniqueIndex("app_constants_app_env_key_unique").on(table.appId, table.environment, table.key),
+  (table) => [
+    uniqueIndex("app_constants_app_env_key_unique").on(
+      table.appId,
+      table.environment,
+      table.key,
+    ),
     index("app_constants_app_env_idx").on(table.appId, table.environment),
-  ]
+  ],
 );
 
 /**
@@ -735,10 +820,10 @@ export const runtimeSecrets = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("runtime_secrets_app_key_unique").on(table.appId, table.key),
     index("runtime_secrets_app_idx").on(table.appId),
-  ]
+  ],
 );
 
 /**
@@ -758,7 +843,9 @@ export const organicVariables = mysqlTable(
     minValue: double("minValue").notNull(),
     maxValue: double("maxValue").notNull(),
     intensity: int("intensity").default(100).notNull(),
-    distribution: mysqlEnum("distribution", ["uniform", "normal"]).default("uniform").notNull(),
+    distribution: mysqlEnum("distribution", ["uniform", "normal"])
+      .default("uniform")
+      .notNull(),
     smoothing: int("smoothing").default(0).notNull(),
     precision: int("precision").default(2).notNull(),
     refreshSec: int("refreshSec").default(300).notNull(),
@@ -768,10 +855,10 @@ export const organicVariables = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("organic_variables_app_key_unique").on(table.appId, table.key),
     index("organic_variables_app_idx").on(table.appId),
-  ]
+  ],
 );
 
 /**
@@ -790,15 +877,21 @@ export const appShadow = mysqlTable(
     intervalSec: int("intervalSec").default(900).notNull(),
     maxRegions: int("maxRegions").default(32).notNull(),
     maxBytes: int("maxBytes").default(4_194_304).notNull(),
-    restoreMode: mysqlEnum("restoreMode", ["manual", "auto", "safe"]).default("manual").notNull(),
-    conflictPolicy: mysqlEnum("conflictPolicy", ["prefer_baseline", "prefer_current", "manual"])
+    restoreMode: mysqlEnum("restoreMode", ["manual", "auto", "safe"])
+      .default("manual")
+      .notNull(),
+    conflictPolicy: mysqlEnum("conflictPolicy", [
+      "prefer_baseline",
+      "prefer_current",
+      "manual",
+    ])
       .default("prefer_baseline")
       .notNull(),
     baselineSnapshotId: int("baselineSnapshotId"),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [uniqueIndex("app_shadow_app_unique").on(table.appId)]
+  (table) => [uniqueIndex("app_shadow_app_unique").on(table.appId)],
 );
 
 /**
@@ -814,8 +907,12 @@ export const shadowSnapshots = mysqlTable(
     subject: varchar("subject", { length: 64 }).notNull(),
     label: varchar("label", { length: 160 }).notNull(),
     revision: varchar("revision", { length: 32 }).notNull(),
-    status: mysqlEnum("status", ["baseline", "candidate", "archived"]).default("candidate").notNull(),
-    manifestJson: json("manifestJson").$type<ShadowRegionManifest[]>().notNull(),
+    status: mysqlEnum("status", ["baseline", "candidate", "archived"])
+      .default("candidate")
+      .notNull(),
+    manifestJson: json("manifestJson")
+      .$type<ShadowRegionManifest[]>()
+      .notNull(),
     ciphertext: longtext("ciphertext").notNull(),
     totalBytes: int("totalBytes").notNull(),
     regionCount: int("regionCount").notNull(),
@@ -824,10 +921,10 @@ export const shadowSnapshots = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     expiresAt: timestamp("expiresAt"),
   },
-  table => [
+  (table) => [
     index("shadow_snapshots_app_subject_idx").on(table.appId, table.subject),
     index("shadow_snapshots_app_status_idx").on(table.appId, table.status),
-  ]
+  ],
 );
 
 /**
@@ -860,7 +957,7 @@ export const appShield = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [uniqueIndex("app_shield_app_unique").on(table.appId)]
+  (table) => [uniqueIndex("app_shield_app_unique").on(table.appId)],
 );
 
 /** A server-issued, challenge-bound runtime lease. The raw HWID is never stored. */
@@ -873,7 +970,9 @@ export const shieldSessions = mysqlTable(
     subject: varchar("subject", { length: 64 }).notNull(),
     hwidHash: varchar("hwidHash", { length: 64 }).notNull(),
     keyEpoch: int("keyEpoch").notNull(),
-    status: mysqlEnum("status", ["active", "blocked", "expired"]).default("active").notNull(),
+    status: mysqlEnum("status", ["active", "blocked", "expired"])
+      .default("active")
+      .notNull(),
     risk: int("risk").default(0).notNull(),
     signalsJson: json("signalsJson").$type<Record<string, unknown>>(),
     lastSeenAt: timestamp("lastSeenAt").defaultNow().notNull(),
@@ -882,11 +981,11 @@ export const shieldSessions = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     expiresAt: timestamp("expiresAt").notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("shield_sessions_session_unique").on(table.sessionId),
     index("shield_sessions_app_subject_idx").on(table.appId, table.subject),
     index("shield_sessions_app_status_idx").on(table.appId, table.status),
-  ]
+  ],
 );
 
 /** One nonce per challenge. Verification is single-use and time-bounded. */
@@ -898,17 +997,19 @@ export const shieldChallenges = mysqlTable(
     sessionId: varchar("sessionId", { length: 64 }).notNull(),
     nonce: varchar("nonce", { length: 64 }).notNull(),
     context: varchar("context", { length: 255 }).notNull(),
-    status: mysqlEnum("status", ["pending", "passed", "failed"]).default("pending").notNull(),
+    status: mysqlEnum("status", ["pending", "passed", "failed"])
+      .default("pending")
+      .notNull(),
     risk: int("risk").default(0).notNull(),
     signalsJson: json("signalsJson").$type<Record<string, unknown>>(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     expiresAt: timestamp("expiresAt").notNull(),
     verifiedAt: timestamp("verifiedAt"),
   },
-  table => [
+  (table) => [
     uniqueIndex("shield_challenges_nonce_unique").on(table.nonce),
     index("shield_challenges_app_session_idx").on(table.appId, table.sessionId),
-  ]
+  ],
 );
 
 /**
@@ -927,10 +1028,20 @@ export const hardwareAttestations = mysqlTable(
     status: mysqlEnum("status", ["pending", "passed", "failed", "expired"])
       .default("pending")
       .notNull(),
-    trustLevel: mysqlEnum("trustLevel", ["strongbox", "tee", "software", "none"])
+    trustLevel: mysqlEnum("trustLevel", [
+      "strongbox",
+      "tee",
+      "software",
+      "none",
+    ])
       .default("none")
       .notNull(),
-    verdict: mysqlEnum("verdict", ["trusted", "degraded", "untrusted", "unknown"])
+    verdict: mysqlEnum("verdict", [
+      "trusted",
+      "degraded",
+      "untrusted",
+      "unknown",
+    ])
       .default("unknown")
       .notNull(),
     deviceHash: varchar("deviceHash", { length: 64 }),
@@ -947,11 +1058,17 @@ export const hardwareAttestations = mysqlTable(
     verifiedAt: timestamp("verifiedAt"),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("hardware_attestations_nonce_unique").on(table.nonce),
-    index("hardware_attestations_app_created_idx").on(table.appId, table.createdAt),
-    index("hardware_attestations_app_subject_idx").on(table.appId, table.subject),
-  ]
+    index("hardware_attestations_app_created_idx").on(
+      table.appId,
+      table.createdAt,
+    ),
+    index("hardware_attestations_app_subject_idx").on(
+      table.appId,
+      table.subject,
+    ),
+  ],
 );
 
 /**
@@ -972,10 +1089,14 @@ export const appPackagePins = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
-    uniqueIndex("app_package_pins_unique").on(table.appId, table.platform, table.packageName),
+  (table) => [
+    uniqueIndex("app_package_pins_unique").on(
+      table.appId,
+      table.platform,
+      table.packageName,
+    ),
     index("app_package_pins_app_active_idx").on(table.appId, table.active),
-  ]
+  ],
 );
 
 /**
@@ -1010,16 +1131,16 @@ export const appBinaries = mysqlTable(
     revokedAt: timestamp("revokedAt"),
     revokedReason: varchar("revokedReason", { length: 255 }),
   },
-  table => [
+  (table) => [
     uniqueIndex("app_binaries_app_apk_unique").on(table.appId, table.apkSha256),
     index("app_binaries_app_package_status_idx").on(
       table.appId,
       table.platform,
       table.packageName,
-      table.status
+      table.status,
     ),
     index("app_binaries_app_cert_idx").on(table.appId, table.apkCertSha256),
-  ]
+  ],
 );
 
 /**
@@ -1059,14 +1180,28 @@ export const trustAnchors = mysqlTable(
      * device; used for risk grouping and unexpected-hardware detection.
      */
     siliconClassFingerprint: varchar("siliconClassFingerprint", { length: 64 }),
-    siliconFingerprintVersion: int("siliconFingerprintVersion").default(1).notNull(),
+    siliconFingerprintVersion: int("siliconFingerprintVersion")
+      .default(1)
+      .notNull(),
     siliconFingerprintBoundAt: timestamp("siliconFingerprintBoundAt"),
-    securityLevel: mysqlEnum("securityLevel", ["strongbox", "tee", "software", "unknown"])
+    securityLevel: mysqlEnum("securityLevel", [
+      "strongbox",
+      "tee",
+      "software",
+      "unknown",
+    ])
       .default("unknown")
       .notNull(),
     deviceHash: varchar("deviceHash", { length: 64 }).notNull(),
-    status: mysqlEnum("status", ["active", "revoked", "expired"]).default("active").notNull(),
-    trustLevel: mysqlEnum("trustLevel", ["basic", "attested", "strongbox", "untrusted"])
+    status: mysqlEnum("status", ["active", "revoked", "expired"])
+      .default("active")
+      .notNull(),
+    trustLevel: mysqlEnum("trustLevel", [
+      "basic",
+      "attested",
+      "strongbox",
+      "untrusted",
+    ])
       .default("basic")
       .notNull(),
     lastSeenAt: timestamp("lastSeenAt").defaultNow().notNull(),
@@ -1074,18 +1209,27 @@ export const trustAnchors = mysqlTable(
     revokedAt: timestamp("revokedAt"),
     revokedReason: varchar("revokedReason", { length: 255 }),
   },
-  table => [
+  (table) => [
     uniqueIndex("trust_anchors_anchor_unique").on(table.anchorId),
-    uniqueIndex("trust_anchors_app_key_unique").on(table.appId, table.publicKeySha256),
+    uniqueIndex("trust_anchors_app_key_unique").on(
+      table.appId,
+      table.publicKeySha256,
+    ),
     index("trust_anchors_app_status_idx").on(table.appId, table.status),
     index("trust_anchors_app_device_idx").on(table.appId, table.deviceHash),
-    index("trust_anchors_app_fingerprint_idx").on(table.appId, table.hardwareFingerprint),
-    index("trust_anchors_app_silicon_idx").on(table.appId, table.siliconFingerprint),
+    index("trust_anchors_app_fingerprint_idx").on(
+      table.appId,
+      table.hardwareFingerprint,
+    ),
+    index("trust_anchors_app_silicon_idx").on(
+      table.appId,
+      table.siliconFingerprint,
+    ),
     index("trust_anchors_app_silicon_class_idx").on(
       table.appId,
-      table.siliconClassFingerprint
+      table.siliconClassFingerprint,
     ),
-  ]
+  ],
 );
 
 /** One single-use ECDSA challenge per anchor. The client signs `context` verbatim. */
@@ -1104,10 +1248,10 @@ export const trustChallenges = mysqlTable(
     expiresAt: timestamp("expiresAt").notNull(),
     verifiedAt: timestamp("verifiedAt"),
   },
-  table => [
+  (table) => [
     uniqueIndex("trust_challenges_challenge_unique").on(table.challengeId),
     index("trust_challenges_app_anchor_idx").on(table.appId, table.anchorId),
-  ]
+  ],
 );
 
 /**
@@ -1131,7 +1275,12 @@ export const trustLeases = mysqlTable(
     siliconFingerprint: varchar("siliconFingerprint", { length: 64 }),
     version: varchar("version", { length: 64 }),
     versionCode: int("versionCode"),
-    trustLevel: mysqlEnum("trustLevel", ["basic", "attested", "strongbox", "untrusted"])
+    trustLevel: mysqlEnum("trustLevel", [
+      "basic",
+      "attested",
+      "strongbox",
+      "untrusted",
+    ])
       .default("basic")
       .notNull(),
     capabilitiesJson: json("capabilitiesJson").$type<string[]>(),
@@ -1144,13 +1293,13 @@ export const trustLeases = mysqlTable(
     revokedAt: timestamp("revokedAt"),
     revokedReason: varchar("revokedReason", { length: 255 }),
   },
-  table => [
+  (table) => [
     uniqueIndex("trust_leases_lease_unique").on(table.leaseId),
     index("trust_leases_app_status_idx").on(table.appId, table.status),
     index("trust_leases_anchor_status_idx").on(table.anchorId, table.status),
     index("trust_leases_app_expires_idx").on(table.appId, table.expiresAt),
     index("trust_leases_binary_status_idx").on(table.binaryId, table.status),
-  ]
+  ],
 );
 
 /**
@@ -1159,24 +1308,32 @@ export const trustLeases = mysqlTable(
  * active trust anchor, trust lease and Shield session for the app, forcing a
  * fresh attestation before any runtime entitlement is granted again.
  */
-export const appRecoveryTokens = mysqlTable("appRecoveryTokens", {
-  id: int("id").autoincrement().primaryKey(),
-  appId: int("appId").notNull(),
-  tokenHash: varchar("tokenHash", { length: 64 }).notNull(),
-  tokenPrefix: varchar("tokenPrefix", { length: 24 }).notNull(),
-  label: varchar("label", { length: 160 }).notNull(),
-  createdBy: varchar("createdBy", { length: 120 }),
-  createdAt: timestamp("createdAt").defaultNow().notNull(),
-  expiresAt: timestamp("expiresAt"),
-  usedAt: timestamp("usedAt"),
-  usedFrom: varchar("usedFrom", { length: 64 }),
-  revokedAt: timestamp("revokedAt"),
-  revokedReason: varchar("revokedReason", { length: 255 }),
-}, table => [
-  uniqueIndex("app_recovery_tokens_hash_unique").on(table.tokenHash),
-  index("app_recovery_tokens_app_idx").on(table.appId, table.createdAt),
-  index("app_recovery_tokens_active_idx").on(table.appId, table.usedAt, table.revokedAt),
-]);
+export const appRecoveryTokens = mysqlTable(
+  "appRecoveryTokens",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    appId: int("appId").notNull(),
+    tokenHash: varchar("tokenHash", { length: 64 }).notNull(),
+    tokenPrefix: varchar("tokenPrefix", { length: 24 }).notNull(),
+    label: varchar("label", { length: 160 }).notNull(),
+    createdBy: varchar("createdBy", { length: 120 }),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    expiresAt: timestamp("expiresAt"),
+    usedAt: timestamp("usedAt"),
+    usedFrom: varchar("usedFrom", { length: 64 }),
+    revokedAt: timestamp("revokedAt"),
+    revokedReason: varchar("revokedReason", { length: 255 }),
+  },
+  (table) => [
+    uniqueIndex("app_recovery_tokens_hash_unique").on(table.tokenHash),
+    index("app_recovery_tokens_app_idx").on(table.appId, table.createdAt),
+    index("app_recovery_tokens_active_idx").on(
+      table.appId,
+      table.usedAt,
+      table.revokedAt,
+    ),
+  ],
+);
 
 /**
  * Per-build kill switch. A row marks one exact app version as obsolete or
@@ -1191,10 +1348,14 @@ export const appVersionBlocks = mysqlTable(
     version: varchar("version", { length: 64 }).notNull(),
     platform: varchar("platform", { length: 32 }).default("android").notNull(),
     channel: varchar("channel", { length: 32 }).default("stable").notNull(),
-    status: mysqlEnum("status", ["obsolete", "blocked"]).default("obsolete").notNull(),
+    status: mysqlEnum("status", ["obsolete", "blocked"])
+      .default("obsolete")
+      .notNull(),
     active: boolean("active").default(true).notNull(),
     blockEngine: boolean("blockEngine").default(true).notNull(),
-    title: varchar("title", { length: 160 }).default("Manutenção obrigatória").notNull(),
+    title: varchar("title", { length: 160 })
+      .default("Manutenção obrigatória")
+      .notNull(),
     message: varchar("message", { length: 255 })
       .default("Esta versão foi desativada. Atualize para continuar.")
       .notNull(),
@@ -1208,15 +1369,15 @@ export const appVersionBlocks = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("app_version_blocks_unique").on(
       table.appId,
       table.version,
       table.platform,
-      table.channel
+      table.channel,
     ),
     index("app_version_blocks_app_active_idx").on(table.appId, table.active),
-  ]
+  ],
 );
 
 /** Server-side bytecode evaluated by the CyberPlague VM. Never returned to clients. */
@@ -1236,10 +1397,10 @@ export const runtimePrograms = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("runtime_programs_app_key_unique").on(table.appId, table.key),
     index("runtime_programs_app_idx").on(table.appId),
-  ]
+  ],
 );
 
 /** Aggregated behavior samples used to derive smoothing/polling profiles. */
@@ -1256,10 +1417,10 @@ export const behaviorSamples = mysqlTable(
     sampleJson: json("sampleJson").$type<Record<string, unknown>>(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index("behavior_samples_app_subject_idx").on(table.appId, table.subject),
     index("behavior_samples_app_created_idx").on(table.appId, table.createdAt),
-  ]
+  ],
 );
 
 /** API-managed background work. Native CyberPlagueWorker can execute the same contract locally. */
@@ -1271,7 +1432,13 @@ export const runtimeJobs = mysqlTable(
     jobId: varchar("jobId", { length: 64 }).notNull(),
     subject: varchar("subject", { length: 64 }).notNull(),
     type: mysqlEnum("type", ["asset_verify", "vm"]).notNull(),
-    status: mysqlEnum("status", ["queued", "running", "completed", "failed", "expired"])
+    status: mysqlEnum("status", [
+      "queued",
+      "running",
+      "completed",
+      "failed",
+      "expired",
+    ])
       .default("queued")
       .notNull(),
     inputHash: varchar("inputHash", { length: 64 }).notNull(),
@@ -1284,11 +1451,11 @@ export const runtimeJobs = mysqlTable(
     completedAt: timestamp("completedAt"),
     expiresAt: timestamp("expiresAt").notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("runtime_jobs_job_unique").on(table.jobId),
     index("runtime_jobs_app_subject_idx").on(table.appId, table.subject),
     index("runtime_jobs_app_status_idx").on(table.appId, table.status),
-  ]
+  ],
 );
 
 /** Versioned hotfix parameters for the app's own runtime. */
@@ -1302,7 +1469,9 @@ export const hotfixBundles = mysqlTable(
     version: int("version").default(1).notNull(),
     minAppVersion: varchar("minAppVersion", { length: 40 }),
     maxAppVersion: varchar("maxAppVersion", { length: 40 }),
-    status: mysqlEnum("status", ["draft", "published", "archived"]).default("draft").notNull(),
+    status: mysqlEnum("status", ["draft", "published", "archived"])
+      .default("draft")
+      .notNull(),
     payloadJson: json("payloadJson").$type<Record<string, unknown>>().notNull(),
     programKey: varchar("programKey", { length: 80 }),
     notes: varchar("notes", { length: 255 }),
@@ -1312,16 +1481,20 @@ export const hotfixBundles = mysqlTable(
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
     publishedAt: timestamp("publishedAt"),
   },
-  table => [
+  (table) => [
     uniqueIndex("hotfix_bundles_app_version_unique").on(
       table.appId,
       table.channel,
       table.platform,
-      table.version
+      table.version,
     ),
     index("hotfix_bundles_app_status_idx").on(table.appId, table.status),
-    index("hotfix_bundles_app_channel_idx").on(table.appId, table.channel, table.platform),
-  ]
+    index("hotfix_bundles_app_channel_idx").on(
+      table.appId,
+      table.channel,
+      table.platform,
+    ),
+  ],
 );
 
 /** One ack per runtime applying a bundle; never stores the payload. */
@@ -1340,10 +1513,10 @@ export const hotfixEvents = mysqlTable(
     latencyMs: int("latencyMs"),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index("hotfix_events_app_bundle_idx").on(table.appId, table.bundleId),
     index("hotfix_events_app_created_idx").on(table.appId, table.createdAt),
-  ]
+  ],
 );
 
 /** Symbolic layout of the app's own parameter struct; not a third-party memory map. */
@@ -1363,15 +1536,15 @@ export const runtimeMaps = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("runtime_maps_app_key_unique").on(
       table.appId,
       table.key,
       table.platform,
-      table.appVersion
+      table.appVersion,
     ),
     index("runtime_maps_app_active_idx").on(table.appId, table.active),
-  ]
+  ],
 );
 
 /**
@@ -1389,20 +1562,26 @@ export const runtimeModules = mysqlTable(
     description: varchar("description", { length: 255 }),
     version: int("version").default(1).notNull(),
     enabled: boolean("enabled").default(true).notNull(),
-    loader: mysqlEnum("loader", ["js", "wasm", "native", "data"]).default("js").notNull(),
-    mime: varchar("mime", { length: 120 }).default("application/octet-stream").notNull(),
+    loader: mysqlEnum("loader", ["js", "wasm", "native", "data"])
+      .default("js")
+      .notNull(),
+    mime: varchar("mime", { length: 120 })
+      .default("application/octet-stream")
+      .notNull(),
     sourceBase64: longtext("sourceBase64").notNull(),
     size: int("size").notNull(),
     sha256: varchar("sha256", { length: 64 }).notNull(),
-    obfuscation: mysqlEnum("obfuscation", ["standard", "aggressive"]).default("aggressive").notNull(),
+    obfuscation: mysqlEnum("obfuscation", ["standard", "aggressive"])
+      .default("aggressive")
+      .notNull(),
     createdBy: varchar("createdBy", { length: 120 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("runtime_modules_app_key_unique").on(table.appId, table.key),
     index("runtime_modules_app_idx").on(table.appId),
-  ]
+  ],
 );
 
 /**
@@ -1420,7 +1599,9 @@ export const runtimeCapabilities = mysqlTable(
     description: varchar("description", { length: 255 }),
     category: varchar("category", { length: 40 }).default("general").notNull(),
     abiVersion: varchar("abiVersion", { length: 32 }).default("1").notNull(),
-    status: mysqlEnum("status", ["active", "deprecated", "disabled"]).default("active").notNull(),
+    status: mysqlEnum("status", ["active", "deprecated", "disabled"])
+      .default("active")
+      .notNull(),
     /** Empty means every platform; otherwise one or more platform identifiers. */
     platformsJson: json("platformsJson").$type<string[]>(),
     minAppVersion: varchar("minAppVersion", { length: 40 }),
@@ -1435,11 +1616,17 @@ export const runtimeCapabilities = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
-    uniqueIndex("runtime_capabilities_app_key_unique").on(table.appId, table.key),
+  (table) => [
+    uniqueIndex("runtime_capabilities_app_key_unique").on(
+      table.appId,
+      table.key,
+    ),
     index("runtime_capabilities_app_status_idx").on(table.appId, table.status),
-    index("runtime_capabilities_app_category_idx").on(table.appId, table.category),
-  ]
+    index("runtime_capabilities_app_category_idx").on(
+      table.appId,
+      table.category,
+    ),
+  ],
 );
 
 /** One compatibility report from an installed runtime. No raw HWID is stored. */
@@ -1467,11 +1654,11 @@ export const capabilityEvents = mysqlTable(
     detail: varchar("detail", { length: 255 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index("capability_events_app_created_idx").on(table.appId, table.createdAt),
     index("capability_events_app_key_idx").on(table.appId, table.capabilityKey),
     index("capability_events_app_status_idx").on(table.appId, table.status),
-  ]
+  ],
 );
 
 /**
@@ -1498,11 +1685,11 @@ export const appShells = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("app_shells_app_version_unique").on(table.appId, table.version),
     index("app_shells_app_status_idx").on(table.appId, table.status),
     index("app_shells_app_created_idx").on(table.appId, table.createdAt),
-  ]
+  ],
 );
 
 /**
@@ -1517,18 +1704,28 @@ export const appTargetPackages = mysqlTable(
     appId: int("appId").notNull(),
     packageName: varchar("packageName", { length: 255 }).notNull(),
     label: varchar("label", { length: 80 }).notNull(),
-    origin: mysqlEnum("origin", ["owned", "external"]).default("owned").notNull(),
-    status: mysqlEnum("status", ["active", "blocked"]).default("active").notNull(),
+    origin: mysqlEnum("origin", ["owned", "external"])
+      .default("owned")
+      .notNull(),
+    status: mysqlEnum("status", ["active", "blocked"])
+      .default("active")
+      .notNull(),
     ownershipNote: varchar("ownershipNote", { length: 255 }),
     createdBy: varchar("createdBy", { length: 120 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
-    uniqueIndex("app_target_packages_app_package_unique").on(table.appId, table.packageName),
+  (table) => [
+    uniqueIndex("app_target_packages_app_package_unique").on(
+      table.appId,
+      table.packageName,
+    ),
     index("app_target_packages_app_status_idx").on(table.appId, table.status),
-    index("app_target_packages_app_created_idx").on(table.appId, table.createdAt),
-  ]
+    index("app_target_packages_app_created_idx").on(
+      table.appId,
+      table.createdAt,
+    ),
+  ],
 );
 
 /** Telemetry emitted by the shell renderer. The raw HWID is never stored. */
@@ -1547,11 +1744,11 @@ export const shellEvents = mysqlTable(
     detail: varchar("detail", { length: 255 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index("shell_events_app_created_idx").on(table.appId, table.createdAt),
     index("shell_events_app_type_idx").on(table.appId, table.eventType),
     index("shell_events_app_status_idx").on(table.appId, table.status),
-  ]
+  ],
 );
 
 /** A configuration change that the scheduler applies at a future date/time. */
@@ -1564,7 +1761,13 @@ export const scheduledChanges = mysqlTable(
     action: varchar("action", { length: 40 }).notNull(),
     payloadJson: json("payloadJson").$type<Record<string, unknown>>().notNull(),
     runAt: timestamp("runAt").notNull(),
-    status: mysqlEnum("status", ["pending", "running", "applied", "failed", "canceled"])
+    status: mysqlEnum("status", [
+      "pending",
+      "running",
+      "applied",
+      "failed",
+      "canceled",
+    ])
       .default("pending")
       .notNull(),
     lastError: varchar("lastError", { length: 500 }),
@@ -1572,10 +1775,10 @@ export const scheduledChanges = mysqlTable(
     createdBy: varchar("createdBy", { length: 120 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index("scheduled_changes_app_idx").on(table.appId),
     index("scheduled_changes_status_run_idx").on(table.status, table.runAt),
-  ]
+  ],
 );
 
 /** Error/crash telemetry sent by clients. */
@@ -1586,7 +1789,9 @@ export const errorLogs = mysqlTable(
     appId: int("appId").notNull(),
     hwid: varchar("hwid", { length: 128 }),
     memberKey: varchar("memberKey", { length: 120 }),
-    level: mysqlEnum("level", ["warn", "error", "fatal"]).default("error").notNull(),
+    level: mysqlEnum("level", ["warn", "error", "fatal"])
+      .default("error")
+      .notNull(),
     message: varchar("message", { length: 1000 }).notNull(),
     stack: text("stack"),
     fingerprint: varchar("fingerprint", { length: 40 }),
@@ -1597,11 +1802,11 @@ export const errorLogs = mysqlTable(
     resolved: boolean("resolved").default(false).notNull(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index("error_logs_app_created_idx").on(table.appId, table.createdAt),
     index("error_logs_fingerprint_idx").on(table.appId, table.fingerprint),
     index("error_logs_resolved_idx").on(table.appId, table.resolved),
-  ]
+  ],
 );
 
 /** Hardware-ID bans enforced on heartbeat, runtime and downloads. */
@@ -1617,10 +1822,10 @@ export const hwidBans = mysqlTable(
     createdBy: varchar("createdBy", { length: 120 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("hwid_bans_app_hwid_unique").on(table.appId, table.hwid),
     index("hwid_bans_app_active_idx").on(table.appId, table.active),
-  ]
+  ],
 );
 
 /** In-app announcements/popups with optional scheduling and audience tags. */
@@ -1632,7 +1837,9 @@ export const announcements = mysqlTable(
     title: varchar("title", { length: 160 }).notNull(),
     body: text("body").notNull(),
     couponCode: varchar("couponCode", { length: 64 }),
-    severity: mysqlEnum("severity", ["info", "warning", "critical"]).default("info").notNull(),
+    severity: mysqlEnum("severity", ["info", "warning", "critical"])
+      .default("info")
+      .notNull(),
     audienceTagsJson: json("audienceTagsJson").$type<string[]>(),
     startsAt: timestamp("startsAt"),
     endsAt: timestamp("endsAt"),
@@ -1642,10 +1849,14 @@ export const announcements = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
   },
-  table => [
+  (table) => [
     index("announcements_app_active_idx").on(table.appId, table.active),
-    index("announcements_app_window_idx").on(table.appId, table.startsAt, table.endsAt),
-  ]
+    index("announcements_app_window_idx").on(
+      table.appId,
+      table.startsAt,
+      table.endsAt,
+    ),
+  ],
 );
 
 /** Short-lived signed download links. Only the token hash is stored. */
@@ -1663,11 +1874,11 @@ export const assetLinks = mysqlTable(
     createdBy: varchar("createdBy", { length: 120 }),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("asset_links_token_unique").on(table.tokenHash),
     index("asset_links_app_idx").on(table.appId),
     index("asset_links_asset_idx").on(table.assetId),
-  ]
+  ],
 );
 
 /** A device's report of files/configs it has on disk. */
@@ -1682,14 +1893,16 @@ export const fileReports = mysqlTable(
     osVersion: varchar("osVersion", { length: 40 }),
     appVersion: varchar("appVersion", { length: 40 }),
     rootPath: varchar("rootPath", { length: 255 }),
-    filesJson: json("filesJson").$type<Array<Record<string, unknown>>>().notNull(),
+    filesJson: json("filesJson")
+      .$type<Array<Record<string, unknown>>>()
+      .notNull(),
     configsJson: json("configsJson").$type<Record<string, unknown>>(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index("file_reports_app_created_idx").on(table.appId, table.createdAt),
     index("file_reports_hwid_idx").on(table.appId, table.hwid),
-  ]
+  ],
 );
 
 /** Machine credentials. Only the SHA-256 hash is stored. */
@@ -1706,10 +1919,10 @@ export const apiKeys = mysqlTable(
     revokedAt: timestamp("revokedAt"),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     uniqueIndex("api_keys_hash_unique").on(table.hash),
     index("api_keys_app_idx").on(table.appId),
-  ]
+  ],
 );
 
 /** Audit trail for every meaningful mutation. */
@@ -1725,10 +1938,10 @@ export const activity = mysqlTable(
     metaJson: json("metaJson").$type<Record<string, unknown>>(),
     createdAt: timestamp("createdAt").defaultNow().notNull(),
   },
-  table => [
+  (table) => [
     index("activity_app_idx").on(table.appId),
     index("activity_created_idx").on(table.createdAt),
-  ]
+  ],
 );
 
 /**
@@ -1759,11 +1972,14 @@ export const securityIncidents = mysqlTable(
     updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
     resolvedAt: timestamp("resolvedAt"),
   },
-  table => [
+  (table) => [
     uniqueIndex("security_incidents_key_unique").on(table.incidentKey),
-    index("security_incidents_app_created_idx").on(table.appId, table.createdAt),
+    index("security_incidents_app_created_idx").on(
+      table.appId,
+      table.createdAt,
+    ),
     index("security_incidents_status_idx").on(table.status, table.createdAt),
-  ]
+  ],
 );
 
 /**
@@ -1787,15 +2003,18 @@ export const securityIpBlocks = mysqlTable(
     expiresAt: timestamp("expiresAt").notNull(),
     removedAt: timestamp("removedAt"),
   },
-  table => [
+  (table) => [
     uniqueIndex("security_ip_blocks_ip_unique").on(table.ip),
-    index("security_ip_blocks_status_expires_idx").on(table.status, table.expiresAt),
+    index("security_ip_blocks_status_expires_idx").on(
+      table.status,
+      table.expiresAt,
+    ),
     index("security_ip_blocks_ip_status_expires_idx").on(
       table.ip,
       table.status,
-      table.expiresAt
+      table.expiresAt,
     ),
-  ]
+  ],
 );
 
 /**
@@ -1820,11 +2039,14 @@ export const securityOutbox = mysqlTable(
     createdAt: timestamp("createdAt").defaultNow().notNull(),
     processedAt: timestamp("processedAt"),
   },
-  table => [
+  (table) => [
     uniqueIndex("security_outbox_event_key_unique").on(table.eventKey),
-    index("security_outbox_status_available_idx").on(table.status, table.availableAt),
+    index("security_outbox_status_available_idx").on(
+      table.status,
+      table.availableAt,
+    ),
     index("security_outbox_ip_idx").on(table.ip, table.id),
-  ]
+  ],
 );
 
 /** Singleton workspace settings. */
@@ -1847,6 +2069,139 @@ export const workspace = mysqlTable("workspace", {
   updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
 });
 
+/** Server-side identity for an attested creator runtime. Raw keys/tokens are never stored. */
+export const creatorInstances = mysqlTable(
+  "creatorInstances",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    instanceId: varchar("instanceId", { length: 96 }).notNull(),
+    accountId: varchar("accountId", { length: 120 }).notNull(),
+    realm: varchar("realm", { length: 80 }).notNull(),
+    attestationHash: varchar("attestationHash", { length: 64 }).notNull(),
+    status: mysqlEnum("status", ["active", "revoked", "suspended"])
+      .default("active")
+      .notNull(),
+    lastSeenAt: timestamp("lastSeenAt").defaultNow().notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("creator_instances_instance_unique").on(table.instanceId),
+    index("creator_instances_account_realm_idx").on(
+      table.accountId,
+      table.realm,
+    ),
+    index("creator_instances_status_seen_idx").on(
+      table.status,
+      table.lastSeenAt,
+    ),
+  ],
+);
+
+/** Short-lived creator sessions; session material is represented by a server id only. */
+export const creatorSessions = mysqlTable(
+  "creatorSessions",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    sessionId: varchar("sessionId", { length: 96 }).notNull(),
+    instanceId: varchar("instanceId", { length: 96 }).notNull(),
+    accountId: varchar("accountId", { length: 120 }).notNull(),
+    realm: varchar("realm", { length: 80 }).notNull(),
+    status: mysqlEnum("status", ["active", "expired", "revoked"])
+      .default("active")
+      .notNull(),
+    expiresAt: timestamp("expiresAt").notNull(),
+    lastHeartbeatAt: timestamp("lastHeartbeatAt").defaultNow().notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("creator_sessions_session_unique").on(table.sessionId),
+    index("creator_sessions_instance_status_idx").on(
+      table.instanceId,
+      table.status,
+    ),
+    index("creator_sessions_expiry_idx").on(table.status, table.expiresAt),
+  ],
+);
+
+/** Capability issuance record; only a JTI hash is retained, never the bearer token. */
+export const creatorCapabilityTokens = mysqlTable(
+  "creatorCapabilityTokens",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    jtiHash: varchar("jtiHash", { length: 64 }).notNull(),
+    instanceId: varchar("instanceId", { length: 96 }).notNull(),
+    accountId: varchar("accountId", { length: 120 }).notNull(),
+    realm: varchar("realm", { length: 80 }).notNull(),
+    capabilitiesJson: json("capabilitiesJson").$type<string[]>().notNull(),
+    issuedAt: timestamp("issuedAt").notNull(),
+    expiresAt: timestamp("expiresAt").notNull(),
+    revokedAt: timestamp("revokedAt"),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("creator_capability_tokens_jti_unique").on(table.jtiHash),
+    index("creator_capability_tokens_instance_expiry_idx").on(
+      table.instanceId,
+      table.expiresAt,
+    ),
+    index("creator_capability_tokens_realm_revoked_idx").on(
+      table.realm,
+      table.revokedAt,
+    ),
+  ],
+);
+
+/** Append-only revocation authority for instances, sessions and capability JTIs. */
+export const creatorRevocations = mysqlTable(
+  "creatorRevocations",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    subjectType: mysqlEnum("subjectType", [
+      "instance",
+      "session",
+      "token",
+    ]).notNull(),
+    subjectHash: varchar("subjectHash", { length: 64 }).notNull(),
+    reason: varchar("reason", { length: 255 }).notNull(),
+    revokedBy: varchar("revokedBy", { length: 120 }).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("creator_revocations_subject_unique").on(
+      table.subjectType,
+      table.subjectHash,
+    ),
+    index("creator_revocations_created_idx").on(table.createdAt),
+  ],
+);
+
+/** Realm-scoped kill switches. Missing control rows mean disabled, never enabled. */
+export const creatorControls = mysqlTable(
+  "creatorControls",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    realm: varchar("realm", { length: 80 }).notNull(),
+    registrationEnabled: boolean("registrationEnabled")
+      .default(false)
+      .notNull(),
+    heartbeatEnabled: boolean("heartbeatEnabled").default(false).notNull(),
+    issuanceEnabled: boolean("issuanceEnabled").default(false).notNull(),
+    reason: varchar("reason", { length: 255 }),
+    updatedBy: varchar("updatedBy", { length: 120 }).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("creator_controls_realm_unique").on(table.realm),
+    index("creator_controls_enabled_idx").on(
+      table.registrationEnabled,
+      table.heartbeatEnabled,
+      table.issuanceEnabled,
+    ),
+  ],
+);
+
 export type App = typeof apps.$inferSelect;
 export type Config = typeof configs.$inferSelect;
 export type Collection = typeof collections.$inferSelect;
@@ -1860,6 +2215,12 @@ export type SecurityIncident = typeof securityIncidents.$inferSelect;
 export type SecurityIpBlock = typeof securityIpBlocks.$inferSelect;
 export type SecurityOutboxEvent = typeof securityOutbox.$inferSelect;
 export type Workspace = typeof workspace.$inferSelect;
+export type CreatorInstance = typeof creatorInstances.$inferSelect;
+export type CreatorSession = typeof creatorSessions.$inferSelect;
+export type CreatorCapabilityToken =
+  typeof creatorCapabilityTokens.$inferSelect;
+export type CreatorRevocation = typeof creatorRevocations.$inferSelect;
+export type CreatorControl = typeof creatorControls.$inferSelect;
 export type AudienceGroup = typeof audienceGroups.$inferSelect;
 export type AudienceMember = typeof audienceMembers.$inferSelect;
 export type AssetEndpoint = typeof assetEndpoints.$inferSelect;

@@ -32,7 +32,10 @@ function read(name: string, env: NodeJS.ProcessEnv = process.env): string {
  * Read the Cyber Plague name first, then the legacy deployment name. The
  * fallback keeps existing vault data decryptable during the rename window.
  */
-function readSecret(name: string, env: NodeJS.ProcessEnv = process.env): string {
+function readSecret(
+  name: string,
+  env: NodeJS.ProcessEnv = process.env,
+): string {
   const current = read(name, env);
   if (current) return current;
   return read(LEGACY_SECRET_NAMES[name] ?? "", env);
@@ -63,7 +66,7 @@ function derivePurposeKey(master: string, purpose: string): string {
 function resolveAppSecret(
   overrideName: string,
   purpose: string,
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = process.env,
 ): string {
   const explicit = readSecret(overrideName, env);
   if (explicit) return explicit;
@@ -80,30 +83,39 @@ export type EnvironmentValidation = {
 
 /** Pure validation used by the boot check and by tests. Never returns values. */
 export function validateProductionEnv(
-  env: NodeJS.ProcessEnv = process.env
+  env: NodeJS.ProcessEnv = process.env,
 ): EnvironmentValidation {
-  const missing: string[] = REQUIRED_PRODUCTION.filter(name => !read(name, env));
+  const missing: string[] = REQUIRED_PRODUCTION.filter(
+    (name) => !read(name, env),
+  );
   if (!readMasterKey(env)) missing.push("CYBER_PLAGUE_MASTER_KEY");
-  const weak = APP_SECRET_KEYS.filter(name => {
+  const weak = APP_SECRET_KEYS.filter((name) => {
     const value = readSecret(name, env);
-    return value.length > 0 && Buffer.byteLength(value, "utf8") < APP_SECRET_MIN_BYTES;
+    return (
+      value.length > 0 &&
+      Buffer.byteLength(value, "utf8") < APP_SECRET_MIN_BYTES
+    );
   });
   return { missing, weak };
 }
 
 /** Fail fast before the server listens when production configuration is unsafe. */
-export function assertProductionEnv(env: NodeJS.ProcessEnv = process.env): void {
+export function assertProductionEnv(
+  env: NodeJS.ProcessEnv = process.env,
+): void {
   if (!isProductionEnv(env)) return;
   const { missing, weak } = validateProductionEnv(env);
   if (missing.length === 0 && weak.length === 0) return;
   const details: string[] = [];
   if (missing.length > 0) details.push(`missing ${missing.join(", ")}`);
   if (weak.length > 0) {
-    details.push(`${weak.join(", ")} shorter than ${APP_SECRET_MIN_BYTES} bytes`);
+    details.push(
+      `${weak.join(", ")} shorter than ${APP_SECRET_MIN_BYTES} bytes`,
+    );
   }
   throw new Error(
     `[env] Invalid production configuration: ${details.join("; ")}. ` +
-      "Set these variables in the server environment or a local .env; never commit values."
+      "Set these variables in the server environment or a local .env; never commit values.",
   );
 }
 
@@ -113,7 +125,7 @@ export function warnDevelopmentEnv(env: NodeJS.ProcessEnv = process.env): void {
   if (!readMasterKey(env) && read("MANUS_JWT_SECRET", env)) {
     console.warn(
       "[env] CYBER_PLAGUE_MASTER_KEY is not set; using MANUS_JWT_SECRET as a development-only fallback. " +
-        "Set CYBER_PLAGUE_MASTER_KEY before storing production secrets."
+        "Set CYBER_PLAGUE_MASTER_KEY before storing production secrets.",
     );
   }
 }
@@ -145,7 +157,9 @@ export const ENV = {
     return read("MANUS_API_KEY");
   },
   get masterKey() {
-    return readMasterKey() || (!isProductionEnv() ? read("MANUS_JWT_SECRET") : "");
+    return (
+      readMasterKey() || (!isProductionEnv() ? read("MANUS_JWT_SECRET") : "")
+    );
   },
   get vaultMasterKey() {
     return resolveAppSecret("CYBER_PLAGUE_VAULT_MASTER_KEY", "vault");
@@ -155,6 +169,10 @@ export const ENV = {
   },
   get payloadSecret() {
     return resolveAppSecret("CYBER_PLAGUE_PAYLOAD_SECRET", "payload");
+  },
+  /** Creator JWT signing key; never falls back to another application secret. */
+  get creatorSigningPrivateKey() {
+    return read("CYBER_PLAGUE_CREATOR_PRIVATE_KEY");
   },
   get paymentsEnv() {
     return read("PAYMENTS_ENV") || "sandbox";

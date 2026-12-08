@@ -11,6 +11,7 @@ import { binariesRouter } from "./routers/binaries";
 import { capabilitiesRouter } from "./routers/capabilities";
 import { collectionsRouter } from "./routers/collections";
 import { compatibilityRouter } from "./routers/compatibility";
+import { creatorRouter } from "./routers/creator";
 import { configsRouter } from "./routers/configs";
 import { constantsRouter } from "./routers/constants";
 import { dashboardRouter } from "./routers/dashboard";
@@ -44,7 +45,7 @@ import { workspaceRouter } from "./routers/workspace";
 export const appRouter = router({
   system: systemRouter,
   auth: router({
-    me: publicProcedure.query(opts => opts.ctx.user),
+    me: publicProcedure.query((opts) => opts.ctx.user),
     logout: publicProcedure.mutation(({ ctx }) => {
       const cookieOptions = getSessionCookieOptions(ctx.req);
       ctx.res.clearCookie(COOKIE_NAME, { ...cookieOptions, maxAge: -1 });
@@ -80,6 +81,7 @@ export const appRouter = router({
   binaries: binariesRouter,
   hotfix: hotfixRouter,
   compatibility: compatibilityRouter,
+  creator: creatorRouter,
   vault: vaultRouter,
   organic: organicRouter,
   shadow: shadowRouter,
