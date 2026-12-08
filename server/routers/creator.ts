@@ -5,6 +5,7 @@ import {
   creatorCapabilityTokens,
   creatorControls,
   creatorInstances,
+  creatorMenuConfigs,
   creatorRevocations,
   creatorSessions,
 } from "../../drizzle/schema";
@@ -33,6 +34,123 @@ const dbOrThrow = async () => {
 
 const realmInput = z.string().trim().min(1).max(80);
 const instanceInput = z.string().trim().min(1).max(96);
+const creatorActionInput = z.enum([
+  "demo.launch",
+  "demo.replay",
+  "demo.camera",
+  "demo.telemetry",
+]);
+
+function versionAtLeast(actual: string, minimum: string): boolean {
+  const parse = (value: string) =>
+    value.split(".").map((part) => Number.parseInt(part, 10) || 0);
+  const left = parse(actual);
+  const right = parse(minimum);
+  for (let index = 0; index < Math.max(left.length, right.length); index += 1) {
+    const a = left[index] ?? 0;
+    const b = right[index] ?? 0;
+    if (a !== b) return a > b;
+  }
+  return true;
+}
+
+async function authorizeCreatorMenu(input: {
+  token: string;
+  instanceId: string;
+  realm: string;
+  appVersion: string;
+}, userId: string) {
+  const claims = await verifyCapabilityToken(input.token, {
+    instanceId: input.instanceId,
+    realm: input.realm,
+    accountId: userId,
+  });
+  const db = await dbOrThrow();
+  const control = (
+    await db
+      .select()
+      .from(creatorControls)
+      .where(eq(creatorControls.realm, input.realm))
+      .limit(1)
+  )[0];
+  if (!isCreatorControlEnabled(control, "heartbeat"))
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Creator menu is disabled",
+    });
+  const instance = (
+    await db
+      .select()
+      .from(creatorInstances)
+      .where(
+        and(
+          eq(creatorInstances.instanceId, input.instanceId),
+          eq(creatorInstances.realm, input.realm),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (
+    !instance ||
+    !isCreatorInstanceActive(instance.status) ||
+    instance.accountId !== userId
+  )
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Creator instance is not active",
+    });
+  const tokenRecord = (
+    await db
+      .select()
+      .from(creatorCapabilityTokens)
+      .where(
+        and(
+          eq(creatorCapabilityTokens.jtiHash, hashTokenId(claims.jti)),
+          eq(creatorCapabilityTokens.instanceId, input.instanceId),
+          eq(creatorCapabilityTokens.accountId, userId),
+          eq(creatorCapabilityTokens.realm, input.realm),
+        ),
+      )
+      .limit(1)
+  )[0];
+  if (!tokenRecord || !isCreatorTokenRecordUsable(tokenRecord))
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Creator token is not active",
+    });
+  const revoked = await db
+    .select()
+    .from(creatorRevocations)
+    .where(
+      and(
+        eq(creatorRevocations.subjectType, "token"),
+        eq(creatorRevocations.subjectHash, hashTokenId(claims.jti)),
+      ),
+    )
+    .limit(1);
+  if (revoked.length > 0)
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Creator token revoked",
+    });
+  const config = (
+    await db
+      .select()
+      .from(creatorMenuConfigs)
+      .where(eq(creatorMenuConfigs.realm, input.realm))
+      .limit(1)
+  )[0];
+  if (
+    !config ||
+    !config.enabled ||
+    !versionAtLeast(input.appVersion, config.minAppVersion)
+  )
+    throw new TRPCError({
+      code: "FORBIDDEN",
+      message: "Creator menu is unavailable for this app version",
+    });
+  return { claims, config };
+}
 
 export const creatorRouter = router({
   register: adminProcedure
@@ -326,6 +444,74 @@ export const creatorRouter = router({
           },
         });
       return { ok: true, ...input };
+    }),
+
+  menuConfig: protectedProcedure
+    .input(
+      z.object({
+        token: z.string().min(1),
+        instanceId: instanceInput,
+        realm: realmInput,
+        appVersion: z.string().trim().min(1).max(32),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      const { claims, config } = await authorizeCreatorMenu(
+        input,
+        String(ctx.user.id),
+      );
+      const items = config.itemsJson
+        .filter(
+          (item) =>
+            item.enabled && claims.capabilities.includes(item.capability),
+        )
+        .sort((a, b) => a.sortOrder - b.sortOrder)
+        .map(({ id, label, icon, action, capability, sortOrder }) => ({
+          id,
+          label,
+          icon,
+          action,
+          capability,
+          sortOrder,
+        }));
+      return {
+        enabled: true,
+        realm: input.realm,
+        version: config.version,
+        minAppVersion: config.minAppVersion,
+        items,
+      };
+    }),
+
+  menuAction: protectedProcedure
+    .input(
+      z.object({
+        token: z.string().min(1),
+        instanceId: instanceInput,
+        realm: realmInput,
+        appVersion: z.string().trim().min(1).max(32),
+        action: creatorActionInput,
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const { claims, config } = await authorizeCreatorMenu(
+        input,
+        String(ctx.user.id),
+      );
+      const item = config.itemsJson.find(
+        (candidate) =>
+          candidate.enabled && candidate.action === input.action,
+      );
+      if (!item || !claims.capabilities.includes(item.capability))
+        throw new TRPCError({
+          code: "FORBIDDEN",
+          message: "Creator capability is not granted",
+        });
+      return {
+        accepted: true,
+        action: item.action,
+        configVersion: config.version,
+      };
     }),
 
   verify: protectedProcedure

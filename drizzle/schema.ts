@@ -2202,6 +2202,36 @@ export const creatorControls = mysqlTable(
   ],
 );
 
+/** Declarative Creator menu; it contains labels and allowed actions, never code. */
+export type CreatorMenuItem = {
+  id: string;
+  label: string;
+  icon?: string;
+  action: "demo.launch" | "demo.replay" | "demo.camera" | "demo.telemetry";
+  capability: string;
+  enabled: boolean;
+  sortOrder: number;
+};
+
+export const creatorMenuConfigs = mysqlTable(
+  "creatorMenuConfigs",
+  {
+    id: int("id").autoincrement().primaryKey(),
+    realm: varchar("realm", { length: 80 }).notNull(),
+    version: int("version").default(1).notNull(),
+    enabled: boolean("enabled").default(false).notNull(),
+    minAppVersion: varchar("minAppVersion", { length: 32 }).notNull(),
+    itemsJson: json("itemsJson").$type<CreatorMenuItem[]>().notNull(),
+    updatedBy: varchar("updatedBy", { length: 120 }).notNull(),
+    createdAt: timestamp("createdAt").defaultNow().notNull(),
+    updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("creator_menu_configs_realm_unique").on(table.realm),
+    index("creator_menu_configs_enabled_idx").on(table.enabled, table.realm),
+  ],
+);
+
 export type App = typeof apps.$inferSelect;
 export type Config = typeof configs.$inferSelect;
 export type Collection = typeof collections.$inferSelect;
@@ -2221,6 +2251,7 @@ export type CreatorCapabilityToken =
   typeof creatorCapabilityTokens.$inferSelect;
 export type CreatorRevocation = typeof creatorRevocations.$inferSelect;
 export type CreatorControl = typeof creatorControls.$inferSelect;
+export type CreatorMenuConfig = typeof creatorMenuConfigs.$inferSelect;
 export type AudienceGroup = typeof audienceGroups.$inferSelect;
 export type AudienceMember = typeof audienceMembers.$inferSelect;
 export type AssetEndpoint = typeof assetEndpoints.$inferSelect;
